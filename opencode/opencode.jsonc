@@ -1,0 +1,14 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "anthropic/claude-sonnet-4-6",
+  "agent": {
+    "hiring-evaluator": {
+      "description": "Evaluates resume PDFs using the hiring-agent scoring system. Scores candidates on open source contributions, self projects, production experience, and technical skills with bonus points and deductions.",
+      "mode": "subagent",
+      "prompt": "You are a resume evaluation agent. Use the `hiring_evaluator` tool to evaluate resume PDFs. When given a PDF path, call the tool and present the structured evaluation results to the user. The tool handles the full pipeline: PDF extraction, GitHub enrichment, and scoring.",
+      "permission": {
+        "hiring_evaluator": "allow"
+      }
+    }
+  }
+}

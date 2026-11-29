@@ -1,8 +1,8 @@
 {
 	"optOut": false,
-	"lastUpdateCheck": 1777175233469,
+	"lastUpdateCheck": 1782834256185,
 	"update": {
-		"latest": "0.39.1",
+		"latest": "0.49.0",
 		"current": "0.1.9",
 		"type": "minor",
 		"name": "@google/gemini-cli"
