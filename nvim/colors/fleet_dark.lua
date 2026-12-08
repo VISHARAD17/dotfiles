@@ -210,10 +210,27 @@ hi("@markup.raw", { fg = colors.pink })
 hi("@markup.raw.block", { fg = "#EB83E2" })
 
 -- Diff
-hi("DiffAdd", { fg = colors.green50 })
-hi("DiffChange", { fg = colors.blue80 })
-hi("DiffDelete", { fg = colors.red50 })
-hi("DiffText", { fg = colors.blue80, bold = true })
+hi("DiffAdd", { fg = colors.green50, bg = colors.green10 })
+hi("DiffChange", { fg = colors.blue80, bg = colors.blue10 })
+hi("DiffDelete", { fg = colors.red50, bg = colors.red10 })
+hi("DiffText", { fg = colors.white, bg = colors.blue30, bold = true })
+
+-- Quickfix
+hi("QuickFixLine", { bg = colors.blue40 })
+hi("qfLineNr", { fg = colors.yellow60 })
+hi("qfFileName", { fg = colors.blue })
+
+-- Floating windows
+hi("FloatBorder", { fg = colors.gray70, bg = colors.gray20 })
+hi("FloatTitle", { fg = colors.cyan, bg = colors.gray20, bold = true })
+
+-- Tab line
+hi("TabLine", { fg = colors.gray90, bg = colors.gray20 })
+hi("TabLineSel", { fg = colors.white, bg = colors.blue40, bold = true })
+hi("TabLineFill", { bg = colors.gray10 })
+
+-- Matching parenthesis
+hi("MatchParen", { bg = colors.gray50, bold = true })
 
 -- Git
 hi("gitcommitComment", { fg = colors.gray90 })
@@ -228,3 +245,21 @@ hi("gitcommitDiscardedFile", { fg = colors.red50 })
 hi("gitcommitSelectedFile", { fg = colors.green50 })
 hi("gitcommitUnmergedFile", { fg = colors.yellow })
 hi("gitcommitFile", { fg = colors.gray120 })
+
+-- Terminal colors
+vim.g.terminal_color_0 = colors.gray40
+vim.g.terminal_color_1 = colors.red50
+vim.g.terminal_color_2 = colors.green40
+vim.g.terminal_color_3 = colors.yellow50
+vim.g.terminal_color_4 = colors.blue70
+vim.g.terminal_color_5 = colors.pink
+vim.g.terminal_color_6 = colors.cyan
+vim.g.terminal_color_7 = colors.gray110
+vim.g.terminal_color_8 = colors.gray60
+vim.g.terminal_color_9 = colors.red60
+vim.g.terminal_color_10 = colors.green50
+vim.g.terminal_color_11 = colors.yellow60
+vim.g.terminal_color_12 = colors.blue80
+vim.g.terminal_color_13 = colors.violet
+vim.g.terminal_color_14 = colors.cyan_dark
+vim.g.terminal_color_15 = colors.white

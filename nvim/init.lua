@@ -129,11 +129,10 @@ vim.pack.add({
 
 -- ── 3. COLORSCHEME ───────────────────────────────────────────────────────────
 vim.cmd.colorscheme("fleet_dark")
-vim.api.nvim_set_hl(0, "DiffText", { bg = "#2a4a6a", fg = "#ffffff", bold = true })
 
 -- ── 4. TREESITTER ────────────────────────────────────────────────────────────
 -- Start treesitter highlighting for filetypes with installed parsers
-local ts_skip = { [""] = true, oil = true, help = true, qf = true, netrw = true, checkhealth = true }
+local ts_skip = { [""] = true, oil = true, help = true, qf = true, checkhealth = true }
 vim.api.nvim_create_autocmd("FileType", {
   callback = function(ev)
     if ts_skip[vim.bo[ev.buf].filetype] or vim.bo[ev.buf].buftype ~= "" then return end
@@ -320,49 +319,54 @@ end, { desc = "Show workspace diagnostics in quickfix", silent = true })
 
 -- Navigate diagnostics inline
 vim.keymap.set("n", "gl", vim.diagnostic.open_float, { desc = "Show Line Diagnostic" })
+vim.keymap.set("n", "]d", vim.diagnostic.goto_next, { desc = "Next Diagnostic" })
+vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, { desc = "Prev Diagnostic" })
 
 -- ── 8. COMPLETION (blink.cmp) ─────────────────────────────────────────────────
-local ok, blink = pcall(require, "blink.cmp")
-if ok then
-  blink.setup({
-    keymap = {
-      ["<C-Space>"] = { "show", "show_documentation", "hide_documentation" },
-      ["<C-n>"] = { "select_next", "fallback" },
-      ["<C-p>"] = { "select_prev", "fallback" },
-      ["<CR>"] = { "accept", "fallback" },
-    },
-    appearance = {
-      nerd_font_variant = "mono",
-    },
-    completion = {
-      trigger = {
-        show_on_insert_on_trigger_character = false,
-        show_in_snippet = false,
+-- Lazy load to improve startup time
+vim.schedule(function()
+  local ok, blink = pcall(require, "blink.cmp")
+  if ok then
+    blink.setup({
+      keymap = {
+        ["<C-Space>"] = { "show", "show_documentation", "hide_documentation" },
+        ["<C-n>"] = { "select_next", "fallback" },
+        ["<C-p>"] = { "select_prev", "fallback" },
+        ["<CR>"] = { "accept", "fallback" },
       },
-      menu = {
-        auto_show = false,
-        draw = {
-          columns = { { "label", "label_description", gap = 1 }, { "kind" } },
+      appearance = {
+        nerd_font_variant = "mono",
+      },
+      completion = {
+        trigger = {
+          show_on_insert_on_trigger_character = false,
+          show_in_snippet = false,
+        },
+        menu = {
+          auto_show = false,
+          draw = {
+            columns = { { "label", "label_description", gap = 1 }, { "kind" } },
+          },
+        },
+        documentation = {
+          auto_show = true,
+          auto_show_delay_ms = 100,
         },
       },
-      documentation = {
-        auto_show = true,
-        auto_show_delay_ms = 100,
+      sources = {
+        default = { "lsp", "path", "buffer" },
+        providers = {
+          buffer = { max_items = 5 },
+        },
       },
-    },
-    sources = {
-      default = { "lsp", "path", "buffer" },
-      providers = {
-        buffer = { max_items = 5 },
-      },
-    },
-    signature = { enabled = true },
-    fuzzy = { implementation = "prefer_rust" },
-  })
+      signature = { enabled = true },
+      fuzzy = { implementation = "prefer_rust" },
+    })
 
-  -- Set fuzzy match highlight to blue
-  vim.api.nvim_set_hl(0, "BlinkCmpLabelMatch", { fg = "#569cd6", bold = true })
-end
+    -- Set fuzzy match highlight to blue
+    vim.api.nvim_set_hl(0, "BlinkCmpLabelMatch", { fg = "#569cd6", bold = true })
+  end
+end)
 
 -- ── 9. JAVA-SPECIFIC FILETYPE SETTINGS ───────────────────────────────────────
 vim.api.nvim_create_autocmd("FileType", {
@@ -417,7 +421,7 @@ map("n", "]q",         "<cmd>cnext<cr>",  { desc = "Next Quickfix" })
 
 -- Save / Quit
 map({ "n", "i" }, "<C-s>", "<cmd>w<cr><Esc>", { desc = "Save" })
-map("n",          "<leader>q", "<cmd>q<cr>",  { desc = "Quit" })
+map("n", "<leader>q", "<cmd>q<cr>", { desc = "Quit" })
 
 -- Tab operations
 map("n", "<leader>tn", "<cmd>tabe<cr>",  { desc = "New Tab" })
@@ -470,8 +474,8 @@ if oil_ok then
     float = {
       padding = 2,
       border = "rounded",
-      max_width = 60,
-      max_height = 30,
+      max_width = math.floor(vim.o.columns * 0.8),
+      max_height = math.floor(vim.o.lines * 0.8),
     },
     columns = { "icon", "size" },
     view_options = {
@@ -512,13 +516,60 @@ if flash_ok then
 end
 
 -- ── 11. STATUSLINE (minimal, no plugin needed) ───────────────────────────────
--- Cache git branch (fetched once on startup — no repeated shell calls)
-local _git_branch_cache = ""
-vim.system({"git", "branch", "--show-current"}, { text = true }, function(obj)
-  _git_branch_cache = (obj.stdout or ""):gsub("%s+$", "")
-end)
+-- Cache git branch per directory (not globally)
+local _git_branch_cache = {}
+local _diag_cache = { errors = 0, warnings = 0 }
+local _lsp_progress = ""
+
+local function update_git_branch()
+  local cwd = vim.fn.getcwd()
+  if not _git_branch_cache[cwd] then
+    vim.system({"git", "branch", "--show-current"}, { 
+      cwd = cwd,
+      text = true 
+    }, function(obj)
+      _git_branch_cache[cwd] = (obj.stdout or ""):gsub("%s+$", "")
+      vim.schedule(function()
+        vim.cmd.redrawstatus()
+      end)
+    end)
+  end
+end
+
+vim.api.nvim_create_autocmd({"VimEnter", "DirChanged"}, {
+  callback = update_git_branch,
+})
 
 -- Cache diagnostics (avoid calling vim.diagnostic.get on every statusline redraw)
+vim.api.nvim_create_autocmd("DiagnosticChanged", {
+  callback = function()
+    _diag_cache.errors = #vim.diagnostic.get(0, { severity = vim.diagnostic.severity.ERROR })
+    _diag_cache.warnings = #vim.diagnostic.get(0, { severity = vim.diagnostic.severity.WARN })
+    vim.cmd.redrawstatus()
+  end,
+})
+
+-- Track LSP progress
+vim.api.nvim_create_autocmd("LspProgress", {
+  callback = function(ev)
+    local client = vim.lsp.get_client_by_id(ev.data.client_id)
+    if client and ev.data.result and ev.data.result.value then
+      _lsp_progress = ev.data.result.value.message or ""
+      vim.schedule(function()
+        vim.cmd.redrawstatus()
+      end)
+      -- Clear after 3 seconds
+      vim.defer_fn(function()
+        _lsp_progress = ""
+        vim.schedule(function()
+          vim.cmd.redrawstatus()
+        end)
+      end, 3000)
+    end
+  end,
+})
+
+-- Cache diagnostics on buffer write too
 vim.api.nvim_create_autocmd("BufWritePost", {
   callback = function()
     vim.cmd.redrawstatus()
@@ -539,14 +590,20 @@ _G.statusline = function()
   local mode_code = vim.api.nvim_get_mode().mode:sub(1, 1)
   local mode = mode_map[mode_code] or { label = mode_code, hl = "%#StatusLine#" }
   local diff = vim.opt.diff:get() and " %#DiffText# DIFF %#StatusLine#" or ""
-  local branch = _git_branch_cache ~= "" and (" " .. _git_branch_cache) or ""
+  local cwd = vim.fn.getcwd()
+  local branch = _git_branch_cache[cwd] and _git_branch_cache[cwd] ~= "" 
+    and (" " .. _git_branch_cache[cwd]) 
+    or ""
   local modified = vim.bo.modified and " ●" or ""
-  local errors = #vim.diagnostic.get(0, { severity = vim.diagnostic.severity.ERROR })
-  local diag = errors > 0 and ("%#DiagnosticError# ●%#StatusLine# (" .. errors .. ")") or ""
+  local diag = _diag_cache.errors > 0 
+    and ("%#DiagnosticError# ●%#StatusLine# (" .. _diag_cache.errors .. ")") 
+    or ""
+  local lsp = _lsp_progress ~= "" and (" 󰄭 " .. _lsp_progress) or ""
   return table.concat({
     mode.hl .. " " .. mode.label .. " %#StatusLine#" .. diff,
     "%<%f",
     "%r" .. modified .. diag,
+    lsp,
     "%=",
     branch,
   }, "  ")
@@ -602,54 +659,4 @@ vim.api.nvim_create_user_command('VLspStatus', function()
   end
 end, {})
 
-
--- /ftplugin/java.lua
-
-local JAVA8_HOME = "/Users/visharadborsutkar/Library/Java/JavaVirtualMachines/corretto-1.8.0_472/Contents/Home"
-local JAVA21_HOME = "/Users/visharadborsutkar/Library/Java/JavaVirtualMachines/corretto-21.0.9/Contents/Home"
-
-local LOMBOK_JAR = "/Users/visharadborsutkar/.gradle/caches/modules-2/files-2.1/org.projectlombok/lombok/1.18.44/503fd0b002dbb237fa4656cf4b8021666a8aebac/lombok-1.18.44.jar"
-
-local root_dir = vim.fs.root(0, { "settings.gradle", "settings.gradle.kts", "mvnw", "gradlew" })
-  or vim.fs.root(0, { "pom.xml", "build.gradle", "build.gradle.kts" })
-if not root_dir then return end
-
--- Detect Java 8 projects
-local java8 = false
-local bf = root_dir .. "/build.gradle"
-if vim.fn.filereadable(bf) == 1 then
-  local content = table.concat(vim.fn.readfile(bf), "\n")
-  java8 = content:match("VERSION_1_8") or content:match("sourceCompatibility.*1%.8") or false
-end
-
-local project_name = vim.fs.basename(root_dir)
-vim.env.JAVA_HOME = JAVA21_HOME
-
-require("jdtls").start_or_attach({
-  cmd = {
-    "jdtls",
-    "--jvm-arg=-javaagent:" .. LOMBOK_JAR,
-    "-data", vim.fn.stdpath("cache") .. "/jdtls/workspaces/" .. project_name,
-  },
-  root_dir = root_dir,
-  settings = {
-    java = {
-      configuration = {
-        runtimes = {
-          { name = "JavaSE-1.8", path = JAVA8_HOME },
-          { name = "JavaSE-21", path = JAVA21_HOME },
-        },
-      },
-      import = {
-        gradle = {
-          java = { home = java8 and JAVA8_HOME or JAVA21_HOME },
-        },
-      },
-    },
-  },
-})
-
-
-
-
---- 
+-- Java LSP configuration is handled by ftplugin/java.lua
