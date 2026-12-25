@@ -1,0 +1,114 @@
+/* Obsidian · Dark notes
+   Keep appearance preferences, interface controls and print layouts independent. */
+@media screen {
+  body.theme-dark :is(.markdown-preview-view, .markdown-source-view.mod-cm6) {
+    /* Use the vault's chosen fonts first. Keep the font-size slider in control. */
+    --font-text: var(--font-text-override, "Open Sans"), "Open Sans", system-ui, sans-serif;
+    --font-monospace: var(--font-monospace-override, "JetBrainsMono Nerd Font"),
+      "JetBrainsMono Nerd Font", "JetBrains Mono", ui-monospace, monospace;
+    --text-normal: #dadada;
+    --text-muted: #b0b0b0;
+    --caret-color: #eeeeee;
+    --line-height-normal: 1.68;
+    --p-spacing: 0.95rem;
+    --file-line-width: calc(43 * var(--font-text-size));
+    --bold-modifier: 275;
+    --bold-color: #f4f4f4;
+    color: var(--text-normal);
+
+    /* Distinguish headings through size, weight and contrast. */
+    --inline-title-color: #f6f6f6;
+    --inline-title-size: 1.95em;
+    --inline-title-weight: 700;
+    --heading-spacing: 1.9rem;
+    --h1-size: 1.75em;
+    --h2-size: 1.45em;
+    --h3-size: 1.22em;
+    --h4-size: 1.1em;
+    --h5-size: 1.02em;
+    --h6-size: 1em;
+    --h1-color: #f6f6f6;
+    --h2-color: #ececec;
+    --h3-color: #e4e4e4;
+    --h4-color: #dadada;
+    --h5-color: #cfcfcf;
+    --h6-color: #c0c0c0;
+
+    /* Links, lists and quotations */
+    --link-color: #e6e6e6;
+    --link-color-hover: #ffffff;
+    --link-decoration: underline;
+    --link-external-decoration: underline;
+    --link-external-color: var(--link-color);
+    --link-external-color-hover: var(--link-color-hover);
+    --list-spacing: 0.18em;
+    --list-marker-color: #aeaeae;
+    --blockquote-border-color: #888888;
+    --blockquote-border-thickness: 3px;
+    --blockquote-color: #cacaca;
+    --hr-color: #484848;
+
+    /* Shared by the editor and Reading view. Let Obsidian handle token edges. */
+    --code-inline-size: 0.93em;
+    --code-inline-background: #333333;
+    --code-inline-padding-x: 0.32em;
+    --code-inline-padding-y: 0.08em;
+    --code-inline-radius: 4px;
+    --code-size: 0.94em;
+    --code-background: #181818;
+    --code-border-color: #3e3e3e;
+    --code-border-width: 1px;
+    --code-radius: 9px;
+    --code-padding-x: 1em;
+    --code-padding-y: 0.85em;
+
+    /* Shared syntax palette for CodeMirror and Prism */
+    --code-normal: #e3e3e3;
+    --code-comment: #a8a8a8;
+    --code-function: #e7d6a2;
+    --code-important: #ff9b98;
+    --code-keyword: #e3b5cb;
+    --code-operator: #d6d6d6;
+    --code-property: #c6d6bc;
+    --code-punctuation: #c4c4c4;
+    --code-string: #afdc9e;
+    --code-tag: #ffabb8;
+    --code-value: #ffca91;
+
+    /* Quiet row shading keeps wide tables easy to follow. */
+    --table-border-color: #444444;
+    --table-header-border-color: var(--table-border-color);
+    --table-header-background: #303030;
+    --table-header-background-hover: #393939;
+    --table-header-color: #eeeeee;
+    --table-header-weight: 650;
+    --table-line-height: 1.5;
+    --table-row-alt-background: rgb(255 255 255 / 3%);
+    --table-row-background-hover: rgb(255 255 255 / 7%);
+    --table-row-alt-background-hover: var(--table-row-background-hover);
+  }
+
+  body.theme-dark .markdown-preview-view :not(pre) > code,
+  body.theme-dark .markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-codeblock)
+    .cm-inline-code:not(.cm-hmd-indented-code) {
+    --code-normal: #eaeaea;
+  }
+
+  body.theme-dark .markdown-preview-view pre,
+  body.theme-dark .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
+    line-height: 1.55;
+    font-variant-ligatures: none;
+  }
+
+  /* Preserve alignment in text diagrams. Other fenced blocks keep normal wrapping. */
+  body.theme-dark .markdown-preview-view pre:is(.language-text, .language-plaintext),
+  body.theme-dark .markdown-preview-view pre > code:is(.language-text, .language-plaintext) {
+    white-space: pre;
+  }
+
+  body.theme-dark .markdown-preview-view :is(th, td),
+  body.theme-dark .markdown-source-view.mod-cm6 .cm-table-widget .table-cell-wrapper {
+    padding: 0.4em 0.7em;
+  }
+}
+
